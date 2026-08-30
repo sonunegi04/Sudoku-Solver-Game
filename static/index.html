@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Sudoku Solver & Generator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Main Header -->
+        <header class="app-header">
+            <div class="brand">
+                <h1>Sairyō</h1>
+                <p>Sudoku Solver & Generator</p>
+            </div>
+            
+            <div class="header-info">
+                <div class="info-badge" id="timer-badge">
+                    ⏱️ <span id="timer-display">00:00</span>
+                </div>
+                <div class="info-badge success" id="status-badge">
+                    Ready
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Body Workspace -->
+        <main class="app-workspace">
+            <!-- Left Panel: Grid Canvas and Keypad -->
+            <section class="grid-section">
+                <div class="sudoku-board-wrapper">
+                    <div id="sudoku-board" class="sudoku-board" tabindex="0">
+                        <!-- 81 cell elements will be populated dynamically by Javascript -->
+                    </div>
+                </div>
+
+                <!-- Input Keypad -->
+                <div class="keypad">
+                    <button class="keypad-btn number" data-value="1">1</button>
+                    <button class="keypad-btn number" data-value="2">2</button>
+                    <button class="keypad-btn number" data-value="3">3</button>
+                    <button class="keypad-btn number" data-value="4">4</button>
+                    <button class="keypad-btn number" data-value="5">5</button>
+                    <button class="keypad-btn number" data-value="6">6</button>
+                    <button class="keypad-btn number" data-value="7">7</button>
+                    <button class="keypad-btn number" data-value="8">8</button>
+                    <button class="keypad-btn number" data-value="9">9</button>
+                    <button class="keypad-btn action toggle" id="btn-notes" title="Toggle Pencil Notes (N)">
+                        ✏️ Notes: OFF
+                    </button>
+                    <button class="keypad-btn action delete" id="btn-erase" title="Erase Number (Backspace)">
+                        🧹 Erase
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Panel: Sidebar Control Cards -->
+            <section class="sidebar-section">
+                <!-- Card 1: Game Options -->
+                <div class="card glass">
+                    <h2 class="card-title">NEW GAME</h2>
+                    <div class="control-row">
+                        <select id="select-difficulty" class="input-select">
+                            <option value="Easy">Easy</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Hard">Hard</option>
+                            <option value="Expert">Expert</option>
+                        </select>
+                        <button id="btn-generate" class="btn primary">Generate</button>
+                    </div>
+                </div>
+
+                <!-- Card 2: Solver Controls -->
+                <div class="card glass">
+                    <h2 class="card-title">SOLVER ENGINE</h2>
+                    <button id="btn-solve-instant" class="btn secondary">⚡ Solve Instantly</button>
+                    
+                    <div class="control-row col-2">
+                        <button id="btn-solve-visual" class="btn success">▶️ Visual Solve</button>
+                        <button id="btn-solve-step" class="btn secondary">⏭️ Step</button>
+                    </div>
+
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>Solving Speed Delay:</span>
+                            <span id="speed-label">50ms</span>
+                        </div>
+                        <input type="range" id="slider-speed" class="input-slider" min="1" max="500" value="50">
+                    </div>
+                </div>
+
+                <!-- Card 3: Board History & Actions -->
+                <div class="card glass">
+                    <h2 class="card-title">BOARD ACTIONS</h2>
+                    <div class="control-row col-2">
+                        <button id="btn-undo" class="btn secondary">↩️ Undo</button>
+                        <button id="btn-redo" class="btn secondary">↪️ Redo</button>
+                    </div>
+                    
+                    <button id="btn-clear-user" class="btn danger">🗑️ Clear User Cells</button>
+                    <button id="btn-clear-all" class="btn danger outline">🔄 Clear Entire Board</button>
+                    
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="check-conflicts" checked>
+                        <span class="checkbox-checkmark"></span>
+                        Show Conflicts / Errors
+                    </label>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Script Import -->
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,591 @@
+/* Theme Variables */
+:root {
+    --bg-main: #121214;
+    --bg-card: rgba(30, 30, 36, 0.65);
+    --bg-board: #18181c;
+    --border-thick: rgba(255, 255, 255, 0.15);
+    --border-thin: rgba(255, 255, 255, 0.04);
+    
+    /* Cell styles */
+    --bg-given: rgba(255, 255, 255, 0.04);
+    --text-given: #ffffff;
+    --text-user: #8e8ef7;
+    --text-note: #7a7a8f;
+
+    /* Highlight Colors */
+    --accent: #6c5ce7;
+    --accent-hover: #8275f2;
+    --bg-crosshair: rgba(255, 255, 255, 0.02);
+    --bg-same-val: rgba(108, 92, 231, 0.12);
+    --bg-conflict: rgba(231, 76, 60, 0.18);
+    --bg-try: rgba(39, 174, 96, 0.22);
+    --bg-backtrack: rgba(230, 126, 34, 0.22);
+
+    /* UI colors */
+    --danger: #e74c3c;
+    --danger-hover: #c0392b;
+    --success: #27ae60;
+    --success-hover: #2ecc71;
+    --button-bg: #2d2d38;
+    --text-main: #ffffff;
+    --text-muted: #8a8a9f;
+    --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    --glass-border: rgba(255, 255, 255, 0.06);
+}
+
+/* Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-main);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--button-bg);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+/* App Main Container */
+.app-container {
+    width: 100%;
+    max-width: 1100px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Header */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+}
+
+.brand h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #a29bfe, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.brand p {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+}
+
+.header-info {
+    display: flex;
+    gap: 12px;
+}
+
+.info-badge {
+    background-color: #1e1e24;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--glass-border);
+}
+
+.info-badge.success {
+    color: var(--success);
+    background-color: rgba(39, 174, 96, 0.1);
+    border-color: rgba(39, 174, 96, 0.2);
+}
+
+/* Main Workspace */
+.app-workspace {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 30px;
+    align-items: start;
+}
+
+/* Left Panel - Grid Section */
+.grid-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.sudoku-board-wrapper {
+    background: linear-gradient(135deg, rgba(108, 92, 231, 0.2), rgba(255, 255, 255, 0.05));
+    padding: 4px;
+    border-radius: 12px;
+    box-shadow: var(--card-shadow);
+}
+
+.sudoku-board {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+    background-color: var(--bg-board);
+    width: 440px;
+    height: 440px;
+    border-radius: 8px;
+    overflow: hidden;
+    outline: none;
+    border: 2px solid var(--border-thick);
+}
+
+/* Cell Rendering */
+.cell {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: var(--text-user);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    
+    /* Thin default borders */
+    border-right: 1px solid var(--border-thin);
+    border-bottom: 1px solid var(--border-thin);
+}
+
+/* Thick Box Boundaries (3x3 dividers) */
+.cell[data-col="2"], .cell[data-col="5"] {
+    border-right: 2px solid var(--border-thick);
+}
+
+.cell[data-row="2"], .cell[data-row="5"] {
+    border-bottom: 2px solid var(--border-thick);
+}
+
+/* Remove outer trailing thin borders */
+.cell[data-col="8"] {
+    border-right: none;
+}
+.cell[data-row="8"] {
+    border-bottom: none;
+}
+
+/* Highlight overlays */
+.cell.given {
+    background-color: var(--bg-given);
+    color: var(--text-given);
+    font-weight: 700;
+}
+
+.cell.crosshair {
+    background-color: var(--bg-crosshair);
+}
+
+.cell.same-val {
+    background-color: var(--bg-same-val);
+}
+
+.cell.conflict {
+    background-color: var(--bg-conflict) !important;
+    color: var(--text-main);
+    animation: shake 0.3s ease-in-out;
+}
+
+.cell.try {
+    background-color: var(--bg-try) !important;
+    color: var(--text-main);
+}
+
+.cell.backtrack {
+    background-color: var(--bg-backtrack) !important;
+    color: var(--text-main);
+}
+
+.cell.active {
+    box-shadow: inset 0 0 0 3px var(--accent);
+    background-color: rgba(108, 92, 231, 0.08) !important;
+    z-index: 10;
+}
+
+/* Pencil note grids */
+.cell-notes {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 3px;
+    pointer-events: none;
+}
+
+.note-num {
+    font-size: 0.65rem;
+    color: var(--text-note);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 400;
+}
+
+/* Keypad Input controls */
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 6px;
+    width: 100%;
+    max-width: 440px;
+}
+
+.keypad-btn {
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 8px;
+    background-color: #1e1e24;
+    color: var(--text-main);
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--glass-border);
+}
+
+.keypad-btn:hover {
+    background-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+}
+
+.keypad-btn.action {
+    grid-column: span 4;
+    aspect-ratio: auto;
+    font-size: 0.85rem;
+    height: 44px;
+}
+
+.keypad-btn.action.toggle {
+    grid-column: span 5;
+}
+
+.keypad-btn.action.active {
+    background-color: var(--accent);
+    border-color: var(--accent-hover);
+}
+
+.keypad-btn.action.delete:hover {
+    background-color: var(--danger);
+    border-color: var(--danger);
+    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+}
+
+/* Right Panel: Sidebars */
+.sidebar-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Glassmorphic cards */
+.card {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.card-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+/* Inputs & Buttons */
+.control-row {
+    display: flex;
+    gap: 10px;
+}
+
+.control-row.col-2 > * {
+    flex: 1;
+}
+
+.input-select {
+    background-color: #1e1e24;
+    color: var(--text-main);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    cursor: pointer;
+    flex-grow: 1;
+}
+
+.btn {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    background-color: var(--button-bg);
+    color: var(--text-main);
+    border: 1px solid var(--glass-border);
+}
+
+.btn:hover:not(:disabled) {
+    background-color: #353542;
+    transform: translateY(-1px);
+}
+
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.btn.primary {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.btn.primary:hover:not(:disabled) {
+    background-color: var(--accent-hover);
+    box-shadow: 0 4px 12px rgba(108, 92, 231, 0.35);
+}
+
+.btn.secondary {
+    background-color: #202028;
+}
+
+.btn.success {
+    background-color: var(--success);
+    border-color: var(--success);
+}
+.btn.success:hover:not(:disabled) {
+    background-color: var(--success-hover);
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.35);
+}
+
+.btn.danger {
+    background-color: rgba(231, 76, 60, 0.15);
+    color: var(--danger);
+    border-color: rgba(231, 76, 60, 0.2);
+}
+.btn.danger:hover:not(:disabled) {
+    background-color: var(--danger);
+    color: var(--text-main);
+    border-color: var(--danger);
+    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.35);
+}
+
+.btn.danger.outline {
+    background-color: transparent;
+    border-color: rgba(231, 76, 60, 0.4);
+    color: var(--danger);
+}
+.btn.danger.outline:hover:not(:disabled) {
+    background-color: rgba(231, 76, 60, 0.1);
+}
+
+/* Speed Slider styling */
+.slider-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.input-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: #252530;
+    outline: none;
+}
+
+.input-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    transition: transform 0.1s ease;
+}
+
+.input-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+
+/* Toggle Checkbox Styling */
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding-left: 28px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    user-select: none;
+    color: var(--text-muted);
+    margin-top: 5px;
+}
+
+.checkbox-container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkbox-checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 18px;
+    width: 18px;
+    background-color: #1e1e24;
+    border-radius: 4px;
+    border: 1px solid var(--glass-border);
+    transition: background-color 0.2s ease;
+}
+
+.checkbox-container:hover input ~ .checkbox-checkmark {
+    background-color: #252530;
+}
+
+.checkbox-container input:checked ~ .checkbox-checkmark {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.checkbox-checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+}
+
+.checkbox-container input:checked ~ .checkbox-checkmark:after {
+    display: block;
+}
+
+.checkbox-container class-checkmark:after {
+    left: 9px;
+    top: 5px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 3px 3px 0;
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+}
+
+.checkbox-container .checkbox-checkmark:after {
+    left: 6px;
+    top: 2px;
+    width: 4px;
+    height: 8px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* Animations */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-4px); }
+    40%, 80% { transform: translateX(4px); }
+}
+
+/* Responsive Scaling */
+@media (max-width: 900px) {
+    .app-workspace {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    
+    .grid-section {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .app-container {
+        padding: 12px;
+    }
+    
+    .sudoku-board {
+        width: 320px;
+        height: 320px;
+    }
+    
+    .cell {
+        font-size: 1.1rem;
+    }
+    
+    .note-num {
+        font-size: 0.5rem;
+    }
+    
+    .keypad-btn {
+        font-size: 0.95rem;
+    }
+}
